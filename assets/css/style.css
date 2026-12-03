@@ -794,3 +794,10 @@ button:disabled { opacity: 0.5; cursor: default; }
 .page-btn:focus-visible,.catalog-toolbar :focus-visible { outline:3px solid var(--accent-color); outline-offset:3px; }
 .project-stars { color:var(--muted-color); font-size:.9rem; }
 .share-fallback { margin:0 0 16px; }
+
+.service-options { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--border-color, #aaa); border-radius: 8px; }
+.service-options label { display: flex; gap: 10px; align-items: center; }
+.service-options input { width: auto; }
+.dto-preview-box { margin-top: 20px; padding: 12px; border: 1px solid var(--border-color, #aaa); border-radius: 8px; }
+.dto-preview-box pre { max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; text-align: left; }
+.inquiry-form select, .inquiry-form textarea { width: 100%; padding: 10px; color: inherit; background: var(--bg-primary, transparent); border: 1px solid var(--border-color, #aaa); border-radius: 6px; }

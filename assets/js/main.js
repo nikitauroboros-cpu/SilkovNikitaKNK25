@@ -1,3 +1,4 @@
+import { SERVICES, OrderProcessingService, sanitizeProductForCart, deepFreeze, runCopyExperiment } from '../scripts/orderService.js';
 import { CATALOG_DEFAULTS, readStateFromURL, validateCategory, stateURL, sortProjects, paginateProducts } from './catalog-state.js';
 // ЛР №13: справжній HTTP GET-запит замість локального масиву й таймера.
 const PROJECTS_API = "https://api.github.com/users/nikitauroboros-cpu/repos?type=owner&sort=updated&per_page=8";
@@ -13,8 +14,6 @@ const searchResultCount = document.getElementById("searchResultCount");
 const orderForm = document.getElementById("checkoutOrderForm");
 const promoInput = document.getElementById("orderPromo");
 const requestResult = document.getElementById("requestResult");
-// ЛР №15: умовні одиниці для демонстрації reduce() і SALE10, не ціна послуг.
-const DEMO_PROJECT_PRICE = 100;
 
 // ЛР №16: безпечна робота з власними ключами Web Storage.
 function storageNotice(message) {
@@ -81,9 +80,10 @@ function saveSelectedProjects() {
     else removeStoredItem("localStorage", SELECTED_STORAGE_KEY);
 }
 
-const draftFields = { clientName: 120, clientPhone: 40, clientEmail: 254, orderPromo: 32 };
+const draftFields = { clientName: 120, clientPhone: 40, clientEmail: 254, orderPromo: 32, workFormat: 20, desiredWeeks: 2, paymentType: 30, orderComment: 2000 };
 function saveOrderFormDraft() {
     const draft = Object.fromEntries(Object.entries(draftFields).map(([id, limit]) => [id, document.getElementById(id).value.slice(0, limit)]));
+    draft.services = [...orderForm.querySelectorAll('[name="services"]:checked')].map(input => input.value);
     if (Object.values(draft).some(Boolean)) writeStoredJSON("sessionStorage", DRAFT_STORAGE_KEY, draft);
     else removeStoredItem("sessionStorage", DRAFT_STORAGE_KEY);
 }
@@ -91,6 +91,7 @@ function saveOrderFormDraft() {
 function restoreOrderFormDraft() {
     const draft = readStoredJSON("sessionStorage", DRAFT_STORAGE_KEY, null);
     if (!draft || typeof draft !== "object" || Array.isArray(draft)) return;
+    orderForm.querySelectorAll('[name="services"]').forEach(input => { input.checked = Array.isArray(draft.services) && draft.services.includes(input.value); });
     Object.entries(draftFields).forEach(([id, limit]) => {
         if (typeof draft[id] === "string") document.getElementById(id).value = draft[id].slice(0, limit);
     });
@@ -355,7 +356,7 @@ function toggleProject(id) {
     if (selectedProjects.some((item) => item.id === id)) {
         selectedProjects = selectedProjects.filter((item) => item.id !== id);
     } else {
-        selectedProjects.push({ ...project });
+        selectedProjects = [...selectedProjects, sanitizeProductForCart(project)];
     }
     updateUI({ persist: true });
 }
@@ -465,7 +466,7 @@ favoritesZone.addEventListener("drop", (event) => {
         dragStatus.textContent = `Проєкт ${project.title} вже є в улюблених.`;
         return;
     }
-    selectedProjects.push({ ...project });
+    selectedProjects = [...selectedProjects, sanitizeProductForCart(project)];
     updateUI({ persist: true });
     dragStatus.textContent = `Проєкт ${project.title} додано в улюблені.`;
 });
@@ -526,6 +527,7 @@ function closeCartModal() {
 }
 
 cartButton.addEventListener("click", openCartModal);
+document.getElementById("requestServiceBtn").addEventListener("click", openCartModal);
 closeBtn.addEventListener("click", closeCartModal);
 cartOverlay.addEventListener("click", (event) => {
     if (event.target === cartOverlay) closeCartModal();
@@ -550,7 +552,7 @@ cartDialog.addEventListener("keydown", (event) => {
         closeCartModal();
     }
     if (event.key === "Tab") {
-        const controls = [...cartDialog.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled)')];
+        const controls = [...cartDialog.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), summary')];
         const first = controls[0];
         const last = controls[controls.length - 1];
         if (event.shiftKey && document.activeElement === first) {
@@ -597,17 +599,12 @@ function showRequestErrors(errors) {
     });
 }
 
-function calculateRequestSummary(projects, promo) {
-    const count = projects.reduce((sum) => sum + 1, 0);
-    const subtotal = projects.reduce((sum) => sum + DEMO_PROJECT_PRICE, 0);
-    const discountPercent = promo === "SALE10" ? 10 : 0;
-    const discountAmount = Math.round(subtotal * discountPercent) / 100;
-    return { count, subtotal, discountPercent, discountAmount, totalToPay: Number(Math.max(0, subtotal - discountAmount).toFixed(2)) };
-}
-
 function updateRequestSummary() {
     const promo = promoInput.value.trim().toUpperCase();
-    const summary = calculateRequestSummary(selectedProjects, promo);
+    const items = selectedServices();
+    const subtotal = items.reduce((sum, item) => sum + item.price, 0);
+    const discountAmount = promo === "SALE10" ? subtotal * 0.1 : 0;
+    const summary = { subtotal, discountAmount, discountPercent: promo === "SALE10" ? 10 : 0, totalToPay: subtotal - discountAmount };
     document.getElementById("requestSubtotal").textContent = summary.subtotal.toFixed(2);
     document.getElementById("requestDiscount").textContent = summary.discountAmount.toFixed(2);
     document.getElementById("requestTotal").textContent = summary.totalToPay.toFixed(2);
@@ -617,21 +614,21 @@ function updateRequestSummary() {
     return summary;
 }
 
-function buildRequestData(customer, projects) {
-    return {
-        type: "portfolio_inquiry_demo",
-        customer: { name: customer.name, phone: customer.phone, email: customer.email },
-        items: projects.map((project) => ({
-            id: project.id, title: project.title, url: project.url,
-            quantity: 1, demoPrice: DEMO_PROJECT_PRICE, demoCost: DEMO_PROJECT_PRICE
-        })),
-        pricingMode: "educational_example_not_service_price",
-        unit: "умовні одиниці",
-        promoCode: customer.promo || null,
-        ...calculateRequestSummary(projects, customer.promo),
-        createdAt: new Date().toISOString()
-    };
+const orderService = new OrderProcessingService();
+let lastDTO = null;
+function selectedServices() {
+    return [...orderForm.querySelectorAll('[name="services"]:checked')].map(input => ({ ...SERVICES.find(service => service.id === input.value), quantity: 1 }));
 }
+window.lab18 = { runCopyExperiment, orderService, get orderDTO() { return lastDTO; } };
+document.getElementById('copyDTO').addEventListener('click', async () => {
+    try {
+        await navigator.clipboard.writeText(JSON.stringify(lastDTO, null, 2));
+        document.getElementById('dtoStatus').textContent = 'JSON скопійовано.';
+    } catch {
+        document.getElementById('dtoStatus').textContent = 'Копіювання недоступне. Виділіть текст JSON і скопіюйте вручну.';
+    }
+});
+orderForm.addEventListener('change', () => { saveOrderFormDraft(); updateRequestSummary(); });
 
 promoInput.addEventListener("input", updateRequestSummary);
 orderForm.addEventListener("input", (event) => {
@@ -652,22 +649,24 @@ orderForm.addEventListener("submit", (event) => {
         document.getElementById(Object.keys(errors)[0]).focus();
         return;
     }
-    if (selectedProjects.length === 0) {
-        document.getElementById("orderError").textContent = "Спочатку оберіть хоча б один проєкт.";
-        return;
+    try {
+        const rawItems = selectedServices();
+        const dto = orderService.buildOrderDTO(Object.fromEntries(new FormData(orderForm)), rawItems);
+        lastDTO = deepFreeze({ ...dto, reference_projects: selectedProjects.map(({ id, title, url }) => ({ id, title, url })) });
+        console.log('DTO', lastDTO);
+        console.log('Payload', orderService.prepareRequestPayload(lastDTO));
+        const response = orderService.parseServerResponse({ success: true, data: { order_id: `DEMO-${Date.now()}` } });
+        if (!response.success) throw new Error(response.error);
+        document.getElementById('dtoPreviewOutput').textContent = JSON.stringify(lastDTO, null, 2);
+        document.getElementById('dtoPreview').open = true;
+        document.getElementById('copyDTO').disabled = false;
+        document.getElementById('dtoStatus').textContent = response.confirmationMessage;
+        orderForm.reset();
+        removeStoredItem('sessionStorage', DRAFT_STORAGE_KEY);
+        updateRequestSummary();
+    } catch (error) {
+        document.getElementById('orderError').textContent = error.message;
     }
-    const requestData = buildRequestData(customer, selectedProjects);
-    // Навчальний результат лише у поточному браузері; запиту на сервер немає.
-    console.log("Заявку сформовано локально (JSON Payload):", JSON.stringify(requestData, null, 2));
-    selectedProjects = [];
-    orderForm.reset();
-    removeStoredItem("sessionStorage", DRAFT_STORAGE_KEY);
-    showRequestErrors({});
-    updateUI({ persist: true });
-    closeCartModal();
-    requestResult.textContent = `Дякуємо, ${customer.name}! Заявку сформовано локально. Проєктів: ${requestData.count}. Навчальний підсумок: ${requestData.totalToPay.toFixed(2)} ум. од. Дані нікуди не надіслано.`;
-    requestResult.classList.remove("hidden");
-    requestResult.focus();
 });
 
 restoreOrderFormDraft();

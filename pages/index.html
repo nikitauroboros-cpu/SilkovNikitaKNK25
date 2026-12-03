@@ -111,7 +111,7 @@
             <p class="request-result hidden" id="requestResult" role="status" tabindex="-1"></p>
             <p id="selection-summary" role="status" aria-live="polite">Поки нічого не обрано.</p>
             <button class="btn" id="clear-selection" type="button" disabled>Очистити обране</button>
-            <a class="btn" href="#contacts">Зв’язатися зі мною</a>
+            <button class="btn" type="button" id="requestServiceBtn">Замовити сайт</button>
         </section>
     </section>
 </main>
@@ -174,7 +174,7 @@
             <p role="status" aria-live="polite">Разом проєктів: <strong id="cartTotalSum">0</strong></p>
             <button class="btn" id="clearModalSelection" type="button" disabled>Очистити обране</button>
             <form id="checkoutOrderForm" class="inquiry-form" novalidate aria-labelledby="requestTitle">
-                <h3 id="requestTitle">Заявка щодо обраних проєктів</h3>
+                <h3 id="requestTitle">Заявка на розробку сайту</h3>
                 <p class="section-note" id="requestNote">Навчальна форма: заявка нікуди не надсилається. Чернетка зберігається у цій вкладці до її закриття та очищається після формування заявки.</p>
                 <div class="form-group">
                     <label for="clientName">Ім’я та прізвище</label>
@@ -191,9 +191,18 @@
                     <input id="clientEmail" name="clientEmail" type="email" autocomplete="email" maxlength="254" required aria-describedby="emailError">
                     <span class="input-error" id="emailError"></span>
                 </div>
-                <fieldset class="demo-estimate">
+                <fieldset class="service-options"><legend>Оберіть послуги</legend>
+<label><input type="checkbox" name="services" value="landing"> Лендинг — 100 ум. од.</label>
+<label><input type="checkbox" name="services" value="business"> Сайт-візитка — 150 ум. од.</label>
+<label><input type="checkbox" name="services" value="shop"> Інтернет-магазин — 300 ум. од.</label>
+</fieldset>
+<div class="form-group"><label for="workFormat">Формат роботи</label><select id="workFormat" name="workFormat"><option value="remote">Дистанційно</option><option value="hybrid">Зустрічі та дистанційно</option></select></div>
+<div class="form-group"><label for="desiredWeeks">Бажаний термін (тижнів)</label><input id="desiredWeeks" name="desiredWeeks" type="number" min="1" max="52" value="2" required></div>
+<div class="form-group"><label for="paymentType">Бажаний спосіб оплати (демонстрація)</label><select id="paymentType" name="paymentType"><option value="card_online">Картка онлайн</option><option value="cash_on_delivery">Після передачі роботи</option><option value="apple_pay">Apple Pay</option></select></div>
+<div class="form-group"><label for="orderComment">Опис проєкту</label><textarea id="orderComment" name="orderComment" maxlength="2000" rows="3"></textarea></div>
+<fieldset class="demo-estimate">
                     <legend>Навчальний розрахунок</legend>
-                    <p class="section-note">Умовно 100 одиниць за проєкт. Це приклад обчислень, а не ціна послуг.</p>
+                    <p class="section-note">Навчальні суми в умовних одиницях. Реальна вартість узгоджується окремо.</p>
                     <div class="form-group">
                         <label for="orderPromo">Промокод (необов’язково)</label>
                         <input id="orderPromo" name="orderPromo" type="text" maxlength="32" placeholder="SALE10 — знижка 10%" aria-describedby="promoStatus">
@@ -208,11 +217,12 @@
                 <p class="input-error" id="orderError" role="alert"></p>
                 <button class="btn btn-full" type="submit" id="btnPlaceOrder" aria-describedby="requestNote">Сформувати заявку</button>
             </form>
+<details class="dto-preview-box" id="dtoPreview"><summary>Дані сформованої заявки (JSON)</summary><pre id="dtoPreviewOutput">Сформуйте заявку, щоб переглянути дані.</pre><button class="btn" type="button" id="copyDTO" disabled>Копіювати JSON DTO</button><p id="dtoStatus" role="status"></p></details>
         </div>
     </section>
 </div>
 
-<script src="../assets/js/main.js?v=17" type="module"></script>
+<script src="../assets/js/main.js?v=18" type="module"></script>
 </body>
 </html>
 
