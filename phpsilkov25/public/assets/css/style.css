@@ -1,0 +1,18 @@
+
+        body { font-family: Arial, sans-serif; max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        li { margin: 14px 0; }
+        .actions { display: inline; }
+        button { margin-left: 8px; }
+        .stats { background: #f2f2f2; padding: 12px; }
+        .task-overdue { color: #a20b19; }
+        .task-done { color: green; }
+        .task-pending { color: gray; }
+        .alert-error { background:#ffe3e3; color:#a20b19; border:1px solid #ffa8a8; padding:16px; }
+        .alert-success { background:#d3f9d8; color:#2b8a3e; padding:16px; }
+        .task-meta { font-size:0.85em; color:#555; }
+        .pagination { display: flex; flex-wrap: wrap; gap: 8px; }
+        .pagination a, .pagination span { padding: 6px 12px; border: 1px solid #ccc; border-radius: 4px; }
+        .pagination span { background: #174d9b; color: white; }
+        input { padding:8px; } form { margin:12px 0; }
+    
+label { display:block; margin:12px 0; } textarea,select,input { font:inherit; max-width:100%; padding:8px; } textarea { width:95%; } .alert-danger { background:#ffe3e3; color:#a20b19; padding:12px; } pre { white-space:pre-wrap; overflow-wrap:anywhere; } .error-page { padding:40px 0; }

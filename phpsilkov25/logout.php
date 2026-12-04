@@ -1,10 +1,4 @@
 <?php
-session_start();
-$_SESSION = [];
-if (ini_get('session.use_cookies')) {
-    $params = session_get_cookie_params();
-    setcookie(session_name(), '', time() - 3600, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
-}
-session_destroy();
-header('Location: index.php', true, 303);
-exit;
+http_response_code(410);
+header('Content-Type: text/plain; charset=UTF-8');
+echo 'ЛР14: запустіть сервер з коренем public/: php -S localhost:8000 -t public';
