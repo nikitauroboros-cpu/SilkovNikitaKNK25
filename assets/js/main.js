@@ -1,3 +1,4 @@
+import { initPromoSlider, initScrollAnimations, refreshIcons, refreshScrollAnimations, showToast } from '../scripts/uiPlugins.js';
 import { SERVICES, OrderProcessingService, sanitizeProductForCart, deepFreeze, runCopyExperiment } from '../scripts/orderService.js';
 import { CATALOG_DEFAULTS, readStateFromURL, validateCategory, stateURL, sortProjects, paginateProducts } from './catalog-state.js';
 // ЛР №13: справжній HTTP GET-запит замість локального масиву й таймера.
@@ -102,7 +103,8 @@ function applyTheme(theme) {
     const dark = theme === "dark";
     document.documentElement.classList.toggle("dark-theme", dark);
     document.documentElement.style.colorScheme = dark ? "dark" : "light";
-    themeToggleBtn.textContent = dark ? "☀ Світла тема" : "☾ Темна тема";
+    themeToggleBtn.innerHTML = `<i data-lucide="${dark ? "sun" : "moon"}" aria-hidden="true"></i> ${dark ? "Світла тема" : "Темна тема"}`;
+    refreshIcons();
     themeToggleBtn.setAttribute("aria-pressed", String(dark));
     themeToggleBtn.setAttribute("aria-label", dark ? "Увімкнути світлу тему" : "Увімкнути темну тему");
 }
@@ -200,7 +202,7 @@ async function fetchProjects() {
 // Один рендерер для первинного завантаження та живого пошуку.
 function renderProjects(projectsToDisplay) {
     container.innerHTML = projectsToDisplay.length ? projectsToDisplay.map((project) => `
-            <article class="product-card" draggable="true" data-id="${project.id}">
+            <article class="product-card" data-aos="fade-up" draggable="true" data-id="${project.id}">
                 ${project.image ? `<img class="product-img" draggable="false" src="${escapeHTML(project.image)}"
                     width="400" height="260" alt="${escapeHTML(project.alt)}" loading="lazy">` : ""}
                 <h3 class="product-title">${escapeHTML(project.title)}</h3>
@@ -212,6 +214,8 @@ function renderProjects(projectsToDisplay) {
             </article>
         `).join("") : '<p class="section-note">Проєктів не знайдено.</p>';
     syncProjectButtons();
+    refreshIcons();
+    refreshScrollAnimations();
 }
 
 // ЛР17: URL є джерелом відновлення; обране й тема залишаються у Web Storage.
@@ -359,6 +363,7 @@ function toggleProject(id) {
         selectedProjects = [...selectedProjects, sanitizeProductForCart(project)];
     }
     updateUI({ persist: true });
+    showToast(selectedProjects.some(item => item.id === id) ? "Проєкт додано до обраного." : "Проєкт прибрано з обраного.", "info");
 }
 
 function calculateTotal() {
@@ -369,7 +374,7 @@ function syncProjectButtons() {
     container.querySelectorAll(".btn-buy").forEach((button) => {
         const selected = selectedProjects.some((project) => project.id === Number(button.dataset.id));
         button.setAttribute("aria-pressed", String(selected));
-        button.textContent = selected ? "Прибрати з обраного" : "Обрати проєкт";
+        button.innerHTML = `<i data-lucide="heart" aria-hidden="true"></i> ${selected ? "Прибрати з обраного" : "Обрати проєкт"}`;
     });
 }
 
@@ -386,6 +391,8 @@ function updateUI({ persist = false } = {}) {
     renderFavorites();
     dragStatus.textContent = "";
     updateRequestSummary();
+    refreshIcons();
+    refreshScrollAnimations();
 }
 
 container.addEventListener("click", (event) => {
@@ -624,6 +631,7 @@ document.getElementById('copyDTO').addEventListener('click', async () => {
     try {
         await navigator.clipboard.writeText(JSON.stringify(lastDTO, null, 2));
         document.getElementById('dtoStatus').textContent = 'JSON скопійовано.';
+        showToast('DTO скопійовано в буфер обміну', 'info');
     } catch {
         document.getElementById('dtoStatus').textContent = 'Копіювання недоступне. Виділіть текст JSON і скопіюйте вручну.';
     }
@@ -646,6 +654,7 @@ orderForm.addEventListener("submit", (event) => {
     const errors = getRequestErrors(customer);
     showRequestErrors(errors);
     if (Object.keys(errors).length) {
+        showToast("Перевірте поля заявки.", "error");
         document.getElementById(Object.keys(errors)[0]).focus();
         return;
     }
@@ -661,14 +670,27 @@ orderForm.addEventListener("submit", (event) => {
         document.getElementById('dtoPreview').open = true;
         document.getElementById('copyDTO').disabled = false;
         document.getElementById('dtoStatus').textContent = response.confirmationMessage;
+        showToast(response.confirmationMessage, 'success');
         orderForm.reset();
         removeStoredItem('sessionStorage', DRAFT_STORAGE_KEY);
         updateRequestSummary();
     } catch (error) {
         document.getElementById('orderError').textContent = error.message;
+        showToast(error.message, 'error');
     }
 });
 
+document.querySelector('.service-slider').addEventListener('click', event => {
+    const button = event.target.closest('[data-service-id]');
+    if (!button || !SERVICES.some(service => service.id === button.dataset.serviceId)) return;
+    const input = [...orderForm.querySelectorAll('[name="services"]')].find(item => item.value === button.dataset.serviceId);
+    input.checked = true;
+    saveOrderFormDraft(); updateRequestSummary(); openCartModal();
+    showToast('Послугу додано до заявки.', 'info');
+});
+initPromoSlider();
+initScrollAnimations();
+refreshIcons();
 restoreOrderFormDraft();
 applyTheme(document.documentElement.classList.contains("dark-theme") ? "dark" : "light");
 updateUI();

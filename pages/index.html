@@ -23,7 +23,10 @@
         media.addEventListener("change", applySavedTheme);
     })();
     </script>
-    <link rel="stylesheet" href="../assets/css/style.css?v=17">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css" integrity="sha384-gAPqlBuTCdtVcYt9ocMOYWrnBZ4XSL6q+4eXqwNycOr4iFczhNKtnYhF3NEXJM51" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js@1.12.0/src/toastify.min.css" integrity="sha384-GSJP6bR4yv1SbLGhL+ntxb4LDi6RC5j8eM8OAh5lwPYdvj9cflIWJiFZdAFr2gyP" crossorigin="anonymous">
+    <link rel="stylesheet" href="../assets/css/style.css?v=19">
 </head>
 
 <body>
@@ -51,8 +54,8 @@
     <div class="user-actions">
         <button class="btn btn-theme" id="themeToggleBtn" type="button" aria-pressed="false" aria-label="Увімкнути темну тему">☾ Темна тема</button>
         <button class="btn btn-cart" type="button" aria-haspopup="dialog" aria-controls="cartDialog" aria-expanded="false">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="24" height="24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3h12v18l-6-4-6 4V3Z"/></svg>
-            Обране (<span class="selection-counter">0</span>)
+
+            <i data-lucide="heart" aria-hidden="true"></i> Обране (<span class="selection-counter">0</span>)
         </button>
         <a class="btn btn-header" href="#contacts">Написати</a>
     </div>
@@ -76,6 +79,7 @@
             <a class="btn" href="#projects">Дізнатися більше</a>
         </section>
 
+<section class="promo-section" aria-labelledby="servicesTitle" data-aos="fade-up"><div class="services-heading"><div><p class="eyebrow">Від ідеї до сайту</p><h2 id="servicesTitle">Мої послуги</h2></div><button class="btn" id="pauseSlider" type="button" hidden>Зупинити слайдер</button></div><div class="swiper service-slider"><div class="swiper-wrapper"><article class="swiper-slide service-slide"><span class="service-number">01</span><h3>Лендинг</h3><p>Одна сторінка для презентації ідеї, продукту чи події.</p><button class="btn" type="button" data-service-id="landing"><i data-lucide="arrow-up-right" aria-hidden="true"></i> Обрати послугу</button></article><article class="swiper-slide service-slide"><span class="service-number">02</span><h3>Сайт-візитка</h3><p>Інформація про вашу справу, послуги та контакти.</p><button class="btn" type="button" data-service-id="business"><i data-lucide="arrow-up-right" aria-hidden="true"></i> Обрати послугу</button></article><article class="swiper-slide service-slide"><span class="service-number">03</span><h3>Інтернет-магазин</h3><p>Каталог товарів і зручний шлях до оформлення замовлення.</p><button class="btn" type="button" data-service-id="shop"><i data-lucide="arrow-up-right" aria-hidden="true"></i> Обрати послугу</button></article></div><div class="slider-controls"><button type="button" class="service-prev btn" aria-label="Попередня послуга">←</button><div class="service-pagination"></div><button type="button" class="service-next btn" aria-label="Наступна послуга">→</button></div></div></section>
         <section class="skills-section" id="projects">
             <h2>Мої проєкти</h2>
             <p class="section-note">Публічні репозиторії автоматично завантажуються з мого GitHub. На картках — аватар автора, назва, опис і основна мова проєкту.</p>
@@ -96,7 +100,7 @@
                 <label>Мова проєкту<select id="categorySelect" disabled><option value="all">Усі мови</option></select></label>
                 <label>Сортування<select id="sortSelect" disabled><option value="default">Останні з GitHub</option><option value="title_asc">Назва: А → Я</option><option value="title_desc">Назва: Я → А</option><option value="stars_desc">Найбільше зірок</option><option value="updated_desc">Нещодавно оновлені</option></select></label>
                 <label>На сторінці<select id="perPageSelect" disabled><option>1</option><option>2</option><option selected>4</option><option>6</option><option>8</option><option>12</option></select></label>
-                <button class="btn catalog-secondary" type="button" id="resetFiltersBtn">Скинути</button>
+                <button class="btn catalog-secondary" type="button" id="resetFiltersBtn"><i data-lucide="rotate-ccw" aria-hidden="true"></i> Скинути</button>
                 <button class="btn catalog-secondary" type="button" id="shareLinkBtn">Поділитися посиланням</button>
             </section>
             <p id="searchResultCount" class="catalog-info" role="status" aria-live="polite"></p>
@@ -110,8 +114,8 @@
             <h2 id="selection-title">Обрані проєкти</h2>
             <p class="request-result hidden" id="requestResult" role="status" tabindex="-1"></p>
             <p id="selection-summary" role="status" aria-live="polite">Поки нічого не обрано.</p>
-            <button class="btn" id="clear-selection" type="button" disabled>Очистити обране</button>
-            <button class="btn" type="button" id="requestServiceBtn">Замовити сайт</button>
+            <button class="btn" id="clear-selection" type="button" disabled><i data-lucide="trash-2" aria-hidden="true"></i> Очистити обране</button>
+            <button class="btn" type="button" id="requestServiceBtn"><i data-lucide="send" aria-hidden="true"></i> Замовити сайт</button>
         </section>
     </section>
 </main>
@@ -172,7 +176,7 @@
         </div>
         <div class="modal-footer">
             <p role="status" aria-live="polite">Разом проєктів: <strong id="cartTotalSum">0</strong></p>
-            <button class="btn" id="clearModalSelection" type="button" disabled>Очистити обране</button>
+            <button class="btn" id="clearModalSelection" type="button" disabled><i data-lucide="trash-2" aria-hidden="true"></i> Очистити обране</button>
             <form id="checkoutOrderForm" class="inquiry-form" novalidate aria-labelledby="requestTitle">
                 <h3 id="requestTitle">Заявка на розробку сайту</h3>
                 <p class="section-note" id="requestNote">Навчальна форма: заявка нікуди не надсилається. Чернетка зберігається у цій вкладці до її закриття та очищається після формування заявки.</p>
@@ -215,14 +219,19 @@
                     </dl>
                 </fieldset>
                 <p class="input-error" id="orderError" role="alert"></p>
-                <button class="btn btn-full" type="submit" id="btnPlaceOrder" aria-describedby="requestNote">Сформувати заявку</button>
+                <button class="btn btn-full" type="submit" id="btnPlaceOrder" aria-describedby="requestNote"><i data-lucide="check-circle" aria-hidden="true"></i> Сформувати заявку</button>
             </form>
-<details class="dto-preview-box" id="dtoPreview"><summary>Дані сформованої заявки (JSON)</summary><pre id="dtoPreviewOutput">Сформуйте заявку, щоб переглянути дані.</pre><button class="btn" type="button" id="copyDTO" disabled>Копіювати JSON DTO</button><p id="dtoStatus" role="status"></p></details>
+<details class="dto-preview-box" id="dtoPreview"><summary>Дані сформованої заявки (JSON)</summary><pre id="dtoPreviewOutput">Сформуйте заявку, щоб переглянути дані.</pre><button class="btn" type="button" id="copyDTO" disabled><i data-lucide="copy" aria-hidden="true"></i> Копіювати JSON DTO</button><p id="dtoStatus" role="status"></p></details>
         </div>
     </section>
 </div>
 
-<script src="../assets/js/main.js?v=18" type="module"></script>
+<div id="toastStatus" class="sr-only" role="status" aria-live="polite"></div><div id="toastFallback" class="toast-fallback"></div>
+<script src="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js" integrity="sha384-2UI1PfnXFjVMQ7/ZDEF70CR943oH3v6uZrFQGGqJYlvhh4g6z6uVktxYbOlAczav" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js" integrity="sha384-n1AULnKdMJlK1oQCLNDL9qZsDgXtH6jRYFCpBtWFc+a9Yve0KSoMn575rk755NJZ" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/toastify-js@1.12.0/src/toastify.js" integrity="sha384-VwoO4KYHycI5E2Vzjf4m+IY3C8JKnLhRzzVeR7n4Qdx+Qkq0YUC3aiJ6vY0XVlVT" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous"></script>
+<script src="../assets/js/main.js?v=19" type="module"></script>
 </body>
 </html>
 
